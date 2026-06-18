@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nutrition">
+<title>Mon tracker nutrition</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;background:#f2f2f7;color:#1c1c1e;font-size:16px;padding-bottom:90px;}
+.top-bar{background:#fff;padding:16px 16px 12px;border-bottom:0.5px solid rgba(0,0,0,0.12);position:sticky;top:0;z-index:10;}
+.top-title{font-size:17px;font-weight:600;}
+.top-sub{font-size:12px;color:#8e8e93;margin-top:2px;}
+.phase-pill{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;background:#fff3cd;color:#856404;}
+.phase-pill.p2{background:#d1e7dd;color:#0a5c36;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.section-wrap{padding:0 16px;margin-top:14px;}
+.section-label{font-size:12px;font-weight:600;color:#8e8e93;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.rings-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px;}
+.ring-card{background:#fff;border-radius:14px;padding:14px 10px;text-align:center;}
+.ring-label{font-size:12px;color:#8e8e93;margin-bottom:8px;font-weight:500;}
+.ring-wrap{position:relative;width:76px;height:76px;margin:0 auto 8px;}
+.ring-wrap svg{width:76px;height:76px;}
+.ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;line-height:1;}
+.ring-num{font-size:16px;font-weight:700;}
+.ring-unit{font-size:10px;color:#8e8e93;margin-top:2px;}
+.ring-target{font-size:11px;color:#8e8e93;}
+.card{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;}
+input[type=text],input[type=number],input[type=date],select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(0,0,0,0.12);background:#f2f2f7;font-size:16px;color:#1c1c1e;font-family:inherit;-webkit-appearance:none;appearance:none;outline:none;}
+input:focus,select:focus{border-color:#45B5A9;background:#fff;}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238e8e93' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;border:none;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn-primary{background:#45B5A9;color:#fff;}
+.btn-primary:active{opacity:.8;}
+.btn-secondary{background:#f2f2f7;color:#1c1c1e;border:1px solid rgba(0,0,0,0.1);}
+.btn-secondary:active{opacity:.7;}
+.btn-sm{padding:10px 16px;font-size:14px;width:auto;display:inline-block;}
+.gap8{display:flex;flex-direction:column;gap:8px;}
+.row2{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;}
+.cat-filter{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;scrollbar-width:none;}
+.cat-filter::-webkit-scrollbar{display:none;}
+.cat-btn{flex-shrink:0;padding:6px 14px;border-radius:20px;border:1px solid rgba(0,0,0,0.12);background:#f2f2f7;font-size:13px;font-weight:500;cursor:pointer;color:#1c1c1e;font-family:inherit;white-space:nowrap;}
+.cat-btn.active{background:#45B5A9;color:#fff;border-color:#45B5A9;}
+.search-drop{background:#fff;border-radius:10px;border:1px solid rgba(0,0,0,0.1);margin-top:4px;overflow:hidden;display:none;max-height:260px;overflow-y:auto;}
+.drop-item{padding:12px 14px;border-bottom:0.5px solid rgba(0,0,0,0.06);cursor:pointer;}
+.drop-item:last-child{border-bottom:none;}
+.drop-item:active{background:#f2f2f7;}
+.drop-name{font-size:15px;color:#1c1c1e;font-weight:500;}
+.drop-meta{font-size:12px;color:#8e8e93;margin-top:2px;}
+.portion-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.portion-hint{font-size:12px;color:#8e8e93;margin-top:4px;padding-left:2px;}
+.food-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:0.5px solid rgba(0,0,0,0.06);}
+.food-item:last-child{border-bottom:none;}
+.food-dot{width:8px;height:8px;border-radius:50%;background:#45B5A9;flex-shrink:0;}
+.food-info{flex:1;min-width:0;}
+.food-name-t{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.food-macro-t{font-size:12px;color:#8e8e93;margin-top:2px;}
+.food-kcal{font-size:13px;font-weight:600;color:#0a5c36;background:#d1e7dd;padding:3px 8px;border-radius:6px;flex-shrink:0;white-space:nowrap;}
+.del-btn{background:none;border:none;color:#c7c7cc;font-size:22px;cursor:pointer;padding:4px;line-height:1;flex-shrink:0;}
+.del-btn:active{color:#e24b4a;}
+.empty{text-align:center;padding:24px 0;color:#c7c7cc;font-size:14px;line-height:1.6;}
+.sugg{border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px;}
+.sugg-ok{background:#d1e7dd;color:#0a5c36;}
+.sugg-warn{background:#fff3cd;color:#856404;}
+.sugg-danger{background:#f8d7da;color:#842029;}
+.sugg-title{font-weight:600;margin-bottom:6px;}
+.sugg-item{padding:3px 0;}
+.total-bar{background:#fff;border-radius:14px;padding:14px 16px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;}
+.total-label{font-size:14px;color:#8e8e93;font-weight:500;}
+.total-val{font-size:22px;font-weight:700;color:#45B5A9;}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:0.5px solid rgba(0,0,0,0.06);}
+.info-row:last-child{border-bottom:none;}
+.info-key{font-size:14px;color:#8e8e93;}
+.info-val{font-size:14px;font-weight:500;text-align:right;max-width:58%;}
+.warn-box{background:#fff3cd;border-radius:12px;padding:12px 14px;font-size:13px;color:#856404;margin-top:10px;}
+.fav-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:20px;background:#f2f2f7;border:1px solid rgba(0,0,0,0.1);cursor:pointer;font-size:14px;font-weight:500;margin:4px;}
+.fav-chip:active{background:#e5e5ea;}
+.fav-chips-wrap{display:flex;flex-wrap:wrap;margin:-4px;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:50;align-items:flex-end;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:20px 16px 40px;width:100%;max-width:500px;}
+.modal-title{font-size:17px;font-weight:600;margin-bottom:16px;}
+.modal-close{float:right;background:none;border:none;font-size:26px;color:#8e8e93;cursor:pointer;margin-top:-4px;}
+.moti-card{background:linear-gradient(135deg,#45B5A9,#0f6e56);border-radius:14px;padding:16px;margin-bottom:10px;color:#fff;}
+.moti-quote{font-size:15px;font-weight:500;line-height:1.5;margin-bottom:10px;}
+.moti-sub{font-size:12px;opacity:.8;}
+.moti-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;}
+.moti-stat{background:rgba(255,255,255,0.15);border-radius:10px;padding:10px;text-align:center;}
+.moti-stat-val{font-size:18px;font-weight:700;}
+.moti-stat-lbl{font-size:11px;opacity:.8;margin-top:2px;}
+.tip-card{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;border-left:4px solid #45B5A9;}
+.tip-title{font-size:14px;font-weight:600;color:#1c1c1e;margin-bottom:6px;}
+.tip-text{font-size:13px;color:#8e8e93;line-height:1.6;}
+.progress-week{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;}
+.week-title{font-size:14px;font-weight:600;margin-bottom:12px;}
+.week-bar-wrap{margin-bottom:8px;}
+.week-bar-label{display:flex;justify-content:space-between;font-size:12px;color:#8e8e93;margin-bottom:4px;}
+.week-bar-bg{background:#f2f2f7;border-radius:6px;height:8px;}
+.week-bar-fill{height:8px;border-radius:6px;background:#45B5A9;transition:width .4s;}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:0.5px solid rgba(0,0,0,0.12);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:20;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 6px;border:none;background:none;cursor:pointer;font-family:inherit;}
+.nav-icon{font-size:22px;color:#c7c7cc;}
+.nav-lbl{font-size:10px;font-weight:500;color:#c7c7cc;}
+.nav-btn.active .nav-icon,.nav-btn.active .nav-lbl{color:#45B5A9;}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;">
+    <div>
+      <div class="top-title">Mon tracker nutrition</div>
+      <div class="top-sub">76 kg · 168 cm · Objectif -4 à 5 kg</div>
+    </div>
+    <div id="phase-pill" class="phase-pill">Phase 1 · J1</div>
+  </div>
+</div>
+
+<!-- JOURNAL -->
+<div id="tab-journal" class="tab-content active">
+  <div style="padding:12px 16px 0;">
+    <input type="date" id="date-pick" />
+  </div>
+  <div class="rings-grid">
+    <div class="ring-card">
+      <div class="ring-label">Calories</div>
+      <div class="ring-wrap">
+        <svg viewBox="0 0 76 76" role="img" aria-label="Calories"><circle cx="38" cy="38" r="30" fill="none" stroke="#f2f2f7" stroke-width="7"/><circle cx="38" cy="38" r="30" fill="none" stroke="#45B5A9" stroke-width="7" stroke-dasharray="188.5" stroke-dashoffset="188.5" stroke-linecap="round" transform="rotate(-90 38 38)" id="rc-cal"/></svg>
+        <div class="ring-center"><div class="ring-num" id="rv-cal">0</div><div class="ring-unit">kcal</div></div>
+      </div>
+      <div class="ring-target" id="rt-cal">/ 1350</div>
+    </div>
+    <div class="ring-card">
+      <div class="ring-label">Protéines</div>
+      <div class="ring-wrap">
+        <svg viewBox="0 0 76 76" role="img" aria-label="Protéines"><circle cx="38" cy="38" r="30" fill="none" stroke="#f2f2f7" stroke-width="7"/><circle cx="38" cy="38" r="30" fill="none" stroke="#3266ad" stroke-width="7" stroke-dasharray="188.5" stroke-dashoffset="188.5" stroke-linecap="round" transform="rotate(-90 38 38)" id="rc-prot"/></svg>
+        <div class="ring-center"><div class="ring-num" id="rv-prot">0</div><div class="ring-unit">g</div></div>
+      </div>
+      <div class="ring-target" id="rt-prot">/ 120g</div>
+    </div>
+    <div class="ring-card">
+      <div class="ring-label">Glucides</div>
+      <div class="ring-wrap">
+        <svg viewBox="0 0 76 76" role="img" aria-label="Glucides"><circle cx="38" cy="38" r="30" fill="none" stroke="#f2f2f7" stroke-width="7"/><circle cx="38" cy="38" r="30" fill="none" stroke="#f0992b" stroke-width="7" stroke-dasharray="188.5" stroke-dashoffset="188.5" stroke-linecap="round" transform="rotate(-90 38 38)" id="rc-gluc"/></svg>
+        <div class="ring-center"><div class="ring-num" id="rv-gluc">0</div><div class="ring-unit">g</div></div>
+      </div>
+      <div class="ring-target" id="rt-gluc">/ 100g</div>
+    </div>
+    <div class="ring-card">
+      <div class="ring-label">Lipides</div>
+      <div class="ring-wrap">
+        <svg viewBox="0 0 76 76" role="img" aria-label="Lipides"><circle cx="38" cy="38" r="30" fill="none" stroke="#f2f2f7" stroke-width="7"/><circle cx="38" cy="38" r="30" fill="none" stroke="#d4537e" stroke-width="7" stroke-dasharray="188.5" stroke-dashoffset="188.5" stroke-linecap="round" transform="rotate(-90 38 38)" id="rc-lip"/></svg>
+        <div class="ring-center"><div class="ring-num" id="rv-lip">0</div><div class="ring-unit">g</div></div>
+      </div>
+      <div class="ring-target" id="rt-lip">/ 45g</div>
+    </div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-label">Favoris rapides</div>
+    <div class="card">
+      <div id="fav-chips" class="fav-chips-wrap">
+        <div style="font-size:13px;color:#c7c7cc;padding:8px 4px;">Sauvegarde tes repas fréquents avec ⭐</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-label">Ajouter un aliment</div>
+    <div class="card gap8">
+      <input type="text" id="food-search" placeholder="Cherche un aliment…" oninput="doSearch(this.value)" autocomplete="off" autocorrect="off" autocapitalize="off" />
+      <div class="cat-filter" id="cat-filter"></div>
+      <div class="search-drop" id="search-drop"></div>
+      <div class="portion-row">
+        <div>
+          <select id="portion-sel" onchange="onPortionChange()">
+            <option value="">— Portion —</option>
+          </select>
+          <div class="portion-hint" id="portion-hint"></div>
+        </div>
+        <div>
+          <input type="number" id="food-qty-n" placeholder="Qté" min="0.5" step="0.5" inputmode="decimal" value="1"/>
+          <div class="portion-hint" id="qty-hint">nombre de portions</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="addFood()">+ Ajouter</button>
+        <button class="btn btn-secondary btn-sm" onclick="openSaveFav()" title="Sauvegarder favori">⭐</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-label">Mangé aujourd'hui</div>
+    <div class="card">
+      <div id="food-list"><div class="empty">🥗<br>Aucun aliment enregistré</div></div>
+    </div>
+    <div id="sugg-zone"></div>
+  </div>
+</div>
+
+<!-- SPORT -->
+<div id="tab-sport" class="tab-content">
+  <div class="section-wrap" style="margin-top:16px;">
+    <div class="section-label">Ajouter une séance</div>
+    <div class="card gap8">
+      <select id="sport-sel">
+        <option value="3.5">Tapis marche — lent (4 km/h)</option>
+        <option value="4.5">Tapis marche — modéré (5,5 km/h)</option>
+        <option value="6.0">Tapis marche — rapide (6,5 km/h)</option>
+        <option value="5.0">Elliptique — léger</option>
+        <option value="7.0" selected>Elliptique — modéré</option>
+        <option value="9.0">Elliptique — intense</option>
+        <option value="4.0">Musculation / poids</option>
+        <option value="10.5">Circuit HIIT</option>
+        <option value="3.0">Yoga / étirements</option>
+        <option value="8.0">Vélo intense</option>
+      </select>
+      <div class="row2">
+        <input type="number" id="sport-dur" value="30" min="5" max="180" inputmode="numeric"/>
+        <button class="btn btn-primary btn-sm" onclick="addSport()">+ Ajouter</button>
+      </div>
+    </div>
+  </div>
+  <div class="section-wrap">
+    <div class="card"><div id="sport-list"><div class="empty">🏃<br>Aucune séance aujourd'hui</div></div></div>
+    <div class="total-bar"><span class="total-label">Total brûlé</span><span class="total-val" id="sport-total">0 kcal</span></div>
+  </div>
+  <div class="section-wrap">
+    <div class="section-label">Programme semaine</div>
+    <div class="card">
+      <div class="info-row"><span class="info-key">Lundi</span><span class="info-val">Tapis incliné + poids haut corps (45 min)</span></div>
+      <div class="info-row"><span class="info-key">Mardi</span><span class="info-val">Elliptique modéré (30 min)</span></div>
+      <div class="info-row"><span class="info-key">Mercredi</span><span class="info-val">Repos actif — marche légère (20 min)</span></div>
+      <div class="info-row"><span class="info-key">Jeudi</span><span class="info-val">Circuit poids corps entier (40 min)</span></div>
+      <div class="info-row"><span class="info-key">Vendredi</span><span class="info-val">Elliptique intense ou HIIT (25 min)</span></div>
+      <div class="info-row"><span class="info-key">Samedi</span><span class="info-val">Tapis + poids bas du corps (45 min)</span></div>
+      <div class="info-row"><span class="info-key">Dimanche</span><span class="info-val">Repos complet</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- MOTIVATION -->
+<div id="tab-moti" class="tab-content">
+  <div class="section-wrap" style="margin-top:16px;">
+    <div class="moti-card">
+      <div class="moti-quote" id="moti-quote">Chaque journée bien suivie est une victoire. Tu construis quelque chose de solide.</div>
+      <div class="moti-sub" id="moti-date"></div>
+      <div class="moti-stats">
+        <div class="moti-stat"><div class="moti-stat-val" id="moti-j">J1</div><div class="moti-stat-lbl">aujourd'hui</div></div>
+        <div class="moti-stat"><div class="moti-stat-val">22</div><div class="moti-stat-lbl">jours restants</div></div>
+        <div class="moti-stat"><div class="moti-stat-val">71kg</div><div class="moti-stat-lbl">objectif</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-label">Conseils du jour</div>
+    <div class="tip-card">
+      <div class="tip-title">Protéines en priorité</div>
+      <div class="tip-text">Commence chaque repas par la protéine (poulet, œufs, skyr). Tu seras rassasiée plus vite et tu préserveras ta masse musculaire pendant la perte de poids.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">L'eau, ton meilleure alliée</div>
+      <div class="tip-text">Bois un grand verre d'eau avant chaque repas. Souvent la faim est en réalité de la soif. Objectif : 2 à 2,5 L/jour.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">La balance : 2 à 3 fois par semaine max</div>
+      <div class="tip-text">Le poids fluctue naturellement de 1 à 2 kg selon l'hydratation, le sel, le cycle hormonal. Ne te pèse pas tous les jours — ça décourage inutilement. Le mardi et le vendredi matin à jeun, c'est suffisant.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">Le tapis en inclinaison = magie</div>
+      <div class="tip-text">Marche à 5,5 km/h avec une inclinaison de 8 à 10% pendant 40 min = environ 350 kcal brûlées tout en pouvant travailler devant l'écran. C'est ton arme secrète en télétravail.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">La règle des 80/20</div>
+      <div class="tip-text">Tu n'as pas besoin d'être parfaite 100% du temps. Si tu tiens le plan 6 jours sur 7, tu auras d'excellents résultats. Un repas hors plan ne brise pas tout — c'est la constance qui compte.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">Prépare tes protéines à l'avance</div>
+      <div class="tip-text">Cuis 3 à 4 poitrines de poulet le dimanche. Elles se gardent 4 jours au frigo. Quand tu es pressée ou fatiguée, la bonne décision est déjà prise.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">Le sommeil brûle des calories</div>
+      <div class="tip-text">Un manque de sommeil augmente le cortisol (hormone du stress), ce qui favorise le stockage des graisses — surtout au ventre. 7 à 8h de sommeil fait partie de ton plan minceur.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">Silouhette vs balance</div>
+      <div class="tip-text">Si tu fais de la musculation, tu peux perdre du gras sans perdre de kilos — parce que le muscle est plus dense. Mesure aussi ton tour de taille et de hanches une fois par semaine. C'est souvent plus motivant que le chiffre sur la balance.</div>
+    </div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-label">Rappels importants</div>
+    <div class="warn-box" style="margin-bottom:10px;"><strong>Ne descends pas sous 1 300 kcal/jour.</strong> Vertiges, fatigue intense ou irritabilité = augmente légèrement l'apport en protéines ou glucides complexes.</div>
+    <div class="warn-box" style="background:#d1e7dd;color:#0a5c36;"><strong>Tu es capable.</strong> 3 semaines, c'est court. Dans 22 jours tu regarderas en arrière et tu seras fière d'avoir commencé aujourd'hui.</div>
+  </div>
+</div>
+
+<!-- PROFIL -->
+<div id="tab-profil" class="tab-content">
+  <div class="section-wrap" style="margin-top:16px;">
+    <div class="section-label">Profil métabolique</div>
+    <div class="card">
+      <div class="info-row"><span class="info-key">Poids actuel</span><span class="info-val">76 kg</span></div>
+      <div class="info-row"><span class="info-key">IMC</span><span class="info-val">26,9 — légèrement en surpoids</span></div>
+      <div class="info-row"><span class="info-key">Métabolisme de base</span><span class="info-val">~1 560 kcal/j</span></div>
+      <div class="info-row"><span class="info-key">Dépense totale</span><span class="info-val">~2 050 kcal/j</span></div>
+      <div class="info-row"><span class="info-key">Objectif au 9 juillet</span><span class="info-val">71–72 kg</span></div>
+    </div>
+    <div class="section-label" style="margin-top:14px;">Phase 1 — jusqu'au 8 juillet</div>
+    <div class="card">
+      <div class="info-row"><span class="info-key">Calories</span><span class="info-val">1 300–1 400 kcal</span></div>
+      <div class="info-row"><span class="info-key">Protéines</span><span class="info-val">110–130 g</span></div>
+      <div class="info-row"><span class="info-key">Glucides</span><span class="info-val">90–110 g</span></div>
+      <div class="info-row"><span class="info-key">Lipides</span><span class="info-val">40–50 g</span></div>
+      <div class="info-row"><span class="info-key">Eau</span><span class="info-val">2–2,5 L/jour</span></div>
+    </div>
+    <div class="section-label" style="margin-top:14px;">Phase 2 — après le 9 juillet</div>
+    <div class="card">
+      <div class="info-row"><span class="info-key">Calories</span><span class="info-val">1 550–1 650 kcal</span></div>
+      <div class="info-row"><span class="info-key">Protéines</span><span class="info-val">100–115 g</span></div>
+      <div class="info-row"><span class="info-key">Glucides</span><span class="info-val">150–170 g</span></div>
+      <div class="info-row"><span class="info-key">Lipides</span><span class="info-val">50–60 g</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FAVORI -->
+<div class="modal-bg" id="fav-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeFavModal()">×</button>
+    <div class="modal-title">Sauvegarder comme favori</div>
+    <div class="gap8">
+      <input type="text" id="fav-name" placeholder="Nom du favori (ex: Mon déjeuner habituel)"/>
+      <div id="fav-preview" style="font-size:13px;color:#1c1c1e;background:#f2f2f7;border-radius:8px;padding:10px;min-height:40px;line-height:1.6;"></div>
+      <button class="btn btn-primary" onclick="saveFav()">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" id="nav-journal" onclick="switchTab('journal')" aria-label="Journal">
+    <span class="nav-icon">📋</span><span class="nav-lbl">Journal</span>
+  </button>
+  <button class="nav-btn" id="nav-sport" onclick="switchTab('sport')" aria-label="Sport">
+    <span class="nav-icon">🏃</span><span class="nav-lbl">Sport</span>
+  </button>
+  <button class="nav-btn" id="nav-moti" onclick="switchTab('moti')" aria-label="Motivation">
+    <span class="nav-icon">💪</span><span class="nav-lbl">Conseils</span>
+  </button>
+  <button class="nav-btn" id="nav-profil" onclick="switchTab('profil')" aria-label="Profil">
+    <span class="nav-icon">👤</span><span class="nav-lbl">Profil</span>
+  </button>
+</nav>
+
+<script>
+const CATEGORIES = ["Tous","Mes aliments","Boissons","Oeufs","Viandes","Poissons","Laitiers","Fruits","Légumes","Céréales","Légumineuses","Matières grasses","Collations"];
+
+const FOODS = [
+  // ── MES ALIMENTS (personnalisés) ──
+  {n:"Banane",cat:"Mes aliments",c:89,p:1.1,g:23,l:0.3,portions:[{label:"1 petite (100g)",g:100},{label:"1 moyenne (120g)",g:120},{label:"1 grande (150g)",g:150}]},
+  {n:"Fraises",cat:"Mes aliments",c:32,p:0.7,g:7.7,l:0.3,portions:[{label:"1 fraise (12g)",g:12},{label:"Poignée (80g)",g:80},{label:"Bol (150g)",g:150}]},
+  {n:"Bleuets",cat:"Mes aliments",c:57,p:0.7,g:14,l:0.3,portions:[{label:"Poignée (60g)",g:60},{label:"Bol (120g)",g:120},{label:"100g",g:100}]},
+  {n:"Mûres",cat:"Mes aliments",c:43,p:1.4,g:10,l:0.5,portions:[{label:"Poignée (60g)",g:60},{label:"Bol (120g)",g:120}]},
+  {n:"Melon cantaloup",cat:"Mes aliments",c:34,p:0.8,g:8,l:0.2,portions:[{label:"1 tranche (150g)",g:150},{label:"1/4 melon (200g)",g:200}]},
+  {n:"Raisin",cat:"Mes aliments",c:69,p:0.6,g:18,l:0.2,portions:[{label:"Petite grappe (80g)",g:80},{label:"Bol (150g)",g:150}]},
+  {n:"Kiwi",cat:"Mes aliments",c:61,p:1.1,g:15,l:0.5,portions:[{label:"1 petit (70g)",g:70},{label:"1 grand (90g)",g:90}]},
+  {n:"Pain Bon Matin blé entier",cat:"Mes aliments",c:230,p:8,g:43,l:2.5,portions:[{label:"1 tranche (30g)",g:30},{label:"2 tranches (60g)",g:60},{label:"3 tranches (90g)",g:90}]},
+  {n:"Beurre de peanut Kraft naturel",cat:"Mes aliments",c:598,p:25,g:17,l:51,portions:[{label:"1 c. à thé (5g)",g:5},{label:"1 c. à soupe (16g)",g:16},{label:"2 c. à soupe (32g)",g:32}]},
+  {n:"Skyr Iköš protéiné",cat:"Mes aliments",c:66,p:11,g:6,l:0.2,portions:[{label:"1 pot (150g)",g:150},{label:"1 pot (175g)",g:175}]},
+
+  // ── BOISSONS ──
+  {n:"Café latté lait amande Kirkland (sans sucre)",cat:"Boissons",c:30,p:1,g:2,l:2,portions:[{label:"1 tasse (240ml)",g:240},{label:"Grand (360ml)",g:360}]},
+  {n:"Café noir sans sucre",cat:"Boissons",c:2,p:0.3,g:0,l:0,portions:[{label:"1 tasse (240ml)",g:240}]},
+  {n:"Café avec lait d'amande (non sucré)",cat:"Boissons",c:15,p:0.5,g:1,l:1.2,portions:[{label:"1 tasse (240ml)",g:240}]},
+  {n:"Lait d'amande vanille Kirkland (non sucré)",cat:"Boissons",c:13,p:0.4,g:0.5,l:1.1,portions:[{label:"1 verre (250ml)",g:250},{label:"1 tasse (240ml)",g:240}]},
+  {n:"Lait écrémé",cat:"Boissons",c:34,p:3.4,g:5,l:0.1,portions:[{label:"1 verre (200ml)",g:200},{label:"1 tasse (250ml)",g:250}]},
+  {n:"Eau",cat:"Boissons",c:0,p:0,g:0,l:0,portions:[{label:"1 verre (250ml)",g:250},{label:"1 bouteille (500ml)",g:500},{label:"1 L",g:1000}]},
+  {n:"Thé vert sans sucre",cat:"Boissons",c:1,p:0,g:0.2,l:0,portions:[{label:"1 tasse (240ml)",g:240}]},
+  {n:"Tisane sans sucre",cat:"Boissons",c:2,p:0,g:0.4,l:0,portions:[{label:"1 tasse (240ml)",g:240}]},
+  {n:"Jus d'orange frais",cat:"Boissons",c:45,p:0.7,g:10,l:0.2,portions:[{label:"1 petit verre (150ml)",g:150},{label:"1 verre (200ml)",g:200}]},
+  {n:"Smoothie protéiné maison (lait amande + banane + skyr)",cat:"Boissons",c:120,p:9,g:18,l:1.5,portions:[{label:"1 grand verre (350ml)",g:350}]},
+
+  // ── OEUFS & OMELETTES ──
+  {n:"Œuf entier",cat:"Oeufs",c:155,p:13,g:1.1,l:11,portions:[{label:"1 petit (50g)",g:50},{label:"1 gros (60g)",g:60},{label:"2 œufs (120g)",g:120},{label:"3 œufs (180g)",g:180}]},
+  {n:"Blanc d'œuf",cat:"Oeufs",c:52,p:11,g:0.7,l:0.2,portions:[{label:"1 blanc (33g)",g:33},{label:"2 blancs (66g)",g:66},{label:"3 blancs (100g)",g:100}]},
+  {n:"Œufs brouillés (2 œufs, sans beurre)",cat:"Oeufs",c:148,p:14,g:1,l:9.8,portions:[{label:"1 portion (2 œufs)",g:120},{label:"1 portion (3 œufs)",g:180}]},
+  {n:"Œufs à la coque",cat:"Oeufs",c:155,p:13,g:1.1,l:11,portions:[{label:"1 œuf (60g)",g:60},{label:"2 œufs (120g)",g:120}]},
+  {n:"Œuf poché",cat:"Oeufs",c:155,p:13,g:1.1,l:11,portions:[{label:"1 œuf (60g)",g:60},{label:"2 œufs (120g)",g:120}]},
+  {n:"Omelette nature (2 œufs)",cat:"Oeufs",c:154,p:14,g:0.8,l:10.5,portions:[{label:"1 omelette 2 œufs (120g)",g:120},{label:"1 omelette 3 œufs (180g)",g:180}]},
+  {n:"Omelette aux légumes (2 œufs + poivron + courgette)",cat:"Oeufs",c:130,p:12,g:4,l:8,portions:[{label:"1 omelette (180g)",g:180},{label:"1 grande omelette (240g)",g:240}]},
+  {n:"Omelette fromage (2 œufs + feta)",cat:"Oeufs",c:190,p:16,g:1,l:13,portions:[{label:"1 omelette (150g)",g:150}]},
+  {n:"Omelette épinards et champignons",cat:"Oeufs",c:125,p:13,g:3,l:7,portions:[{label:"1 omelette (200g)",g:200}]},
+  {n:"Œufs en cocotte (four, sans crème)",cat:"Oeufs",c:155,p:13,g:1,l:11,portions:[{label:"2 œufs (120g)",g:120}]},
+  {n:"Shakshuka (2 œufs, sauce tomate, poivron)",cat:"Oeufs",c:140,p:11,g:9,l:8,portions:[{label:"1 portion (300g)",g:300}]},
+
+  // ── VIANDES & VOLAILLES ──
+  {n:"Poulet poitrine (cuit)",cat:"Viandes",c:165,p:31,g:0,l:3.6,portions:[{label:"Petite portion (100g)",g:100},{label:"Portion normale (130g)",g:130},{label:"Grande portion (180g)",g:180}]},
+  {n:"Poulet cuisse sans peau (cuit)",cat:"Viandes",c:185,p:26,g:0,l:8.5,portions:[{label:"1 cuisse (120g)",g:120},{label:"Portion (150g)",g:150}]},
+  {n:"Dinde hachée maigre",cat:"Viandes",c:149,p:29,g:0,l:3.5,portions:[{label:"100g",g:100},{label:"150g",g:150},{label:"200g",g:200}]},
+  {n:"Bœuf haché extra-maigre",cat:"Viandes",c:137,p:22,g:0,l:5,portions:[{label:"100g",g:100},{label:"150g",g:150}]},
+  {n:"Steak de bœuf maigre (grillé)",cat:"Viandes",c:158,p:26,g:0,l:5.5,portions:[{label:"Petit steak (120g)",g:120},{label:"Steak normal (160g)",g:160}]},
+  {n:"Porc filet (cuit)",cat:"Viandes",c:143,p:26,g:0,l:3.5,portions:[{label:"100g",g:100},{label:"150g",g:150}]},
+  {n:"Jambon cuit dégraissé",cat:"Viandes",c:107,p:18,g:1,l:3,portions:[{label:"1 tranche (30g)",g:30},{label:"2 tranches (60g)",g:60}]},
+
+  // ── POISSONS ──
+  {n:"Saumon cuit",cat:"Poissons",c:206,p:28,g:0,l:10,portions:[{label:"Petit filet (100g)",g:100},{label:"Filet normal (130g)",g:130},{label:"Grand filet (180g)",g:180}]},
+  {n:"Saumon fumé",cat:"Poissons",c:117,p:18,g:0,l:4.5,portions:[{label:"2 tranches (60g)",g:60},{label:"3 tranches (90g)",g:90}]},
+  {n:"Crevettes cuites",cat:"Poissons",c:99,p:21,g:0,l:1.1,portions:[{label:"Petite portion (80g)",g:80},{label:"Portion normale (130g)",g:130}]},
+  {n:"Tilapia cuit",cat:"Poissons",c:128,p:26,g:0,l:2.6,portions:[{label:"1 filet (120g)",g:120},{label:"Grand filet (160g)",g:160}]},
+  {n:"Morue / Cabillaud cuit",cat:"Poissons",c:105,p:23,g:0,l:0.9,portions:[{label:"1 filet (120g)",g:120},{label:"Grand filet (160g)",g:160}]},
+
+  // ── PRODUITS LAITIERS ──
+  {n:"Skyr nature (générique)",cat:"Laitiers",c:63,p:11,g:4,l:0.2,portions:[{label:"1 pot (150g)",g:150},{label:"1 pot (200g)",g:200}]},
+  {n:"Yaourt grec nature 0%",cat:"Laitiers",c:59,p:10,g:4,l:0.2,portions:[{label:"1 pot (150g)",g:150},{label:"1 pot (200g)",g:200}]},
+  {n:"Fromage blanc 0%",cat:"Laitiers",c:47,p:8,g:4,l:0.2,portions:[{label:"Petit pot (100g)",g:100},{label:"Grand pot (200g)",g:200}]},
+  {n:"Cottage cheese",cat:"Laitiers",c:72,p:12,g:3,l:1,portions:[{label:"Petit pot (100g)",g:100},{label:"Grand pot (200g)",g:200}]},
+  {n:"Feta",cat:"Laitiers",c:264,p:14,g:4,l:21,portions:[{label:"1 c. à soupe émiettée (20g)",g:20},{label:"Petite portion (40g)",g:40}]},
+  {n:"Mozzarella légère",cat:"Laitiers",c:149,p:15,g:2,l:9,portions:[{label:"Petite portion (50g)",g:50},{label:"Portion normale (80g)",g:80}]},
+  {n:"Parmesan râpé",cat:"Laitiers",c:431,p:38,g:0,l:29,portions:[{label:"1 c. à soupe (8g)",g:8},{label:"2 c. à soupe (16g)",g:16}]},
+  {n:"Ricotta légère",cat:"Laitiers",c:138,p:11,g:3,l:9,portions:[{label:"2 c. à soupe (50g)",g:50},{label:"Portion (100g)",g:100}]},
+
+  // ── FRUITS ──
+  {n:"Pomme",cat:"Fruits",c:52,p:0.3,g:14,l:0.2,portions:[{label:"1 petite (120g)",g:120},{label:"1 moyenne (160g)",g:160}]},
+  {n:"Poire",cat:"Fruits",c:57,p:0.4,g:15,l:0.1,portions:[{label:"1 petite (120g)",g:120},{label:"1 grande (180g)",g:180}]},
+  {n:"Orange",cat:"Fruits",c:47,p:0.9,g:12,l:0.1,portions:[{label:"1 petite (120g)",g:120},{label:"1 grande (180g)",g:180}]},
+  {n:"Pamplemousse",cat:"Fruits",c:32,p:0.6,g:8,l:0.1,portions:[{label:"1/2 pamplemousse (120g)",g:120},{label:"1 entier (240g)",g:240}]},
+  {n:"Mangue",cat:"Fruits",c:60,p:0.8,g:15,l:0.4,portions:[{label:"Petite portion (100g)",g:100},{label:"Portion normale (150g)",g:150}]},
+  {n:"Ananas",cat:"Fruits",c:50,p:0.5,g:13,l:0.1,portions:[{label:"Tranche (80g)",g:80},{label:"Portion (150g)",g:150}]},
+  {n:"Pêche",cat:"Fruits",c:39,p:0.9,g:9.5,l:0.3,portions:[{label:"1 pêche (150g)",g:150}]},
+  {n:"Abricot",cat:"Fruits",c:48,p:1.4,g:11,l:0.4,portions:[{label:"1 abricot (40g)",g:40},{label:"3 abricots (120g)",g:120}]},
+
+  // ── LÉGUMES ──
+  {n:"Brocoli cuit",cat:"Légumes",c:35,p:2.4,g:7,l:0.4,portions:[{label:"Petite portion (80g)",g:80},{label:"Portion (150g)",g:150}]},
+  {n:"Courgette cuite",cat:"Légumes",c:17,p:1.2,g:3,l:0.4,portions:[{label:"Petite (80g)",g:80},{label:"Normale (150g)",g:150}]},
+  {n:"Épinards crus",cat:"Légumes",c:23,p:2.9,g:3.6,l:0.4,portions:[{label:"Poignée (30g)",g:30},{label:"Bol (80g)",g:80}]},
+  {n:"Épinards cuits",cat:"Légumes",c:41,p:5.4,g:3.7,l:0.5,portions:[{label:"Portion (100g)",g:100},{label:"Grande portion (180g)",g:180}]},
+  {n:"Tomate",cat:"Légumes",c:18,p:0.9,g:3.9,l:0.2,portions:[{label:"1 petite (80g)",g:80},{label:"1 moyenne (120g)",g:120},{label:"1 grande (180g)",g:180}]},
+  {n:"Tomates cerises",cat:"Légumes",c:18,p:0.9,g:3.9,l:0.2,portions:[{label:"5 tomates (50g)",g:50},{label:"10 tomates (100g)",g:100}]},
+  {n:"Concombre",cat:"Légumes",c:15,p:0.7,g:3.6,l:0.1,portions:[{label:"1/2 concombre (150g)",g:150},{label:"1 concombre (300g)",g:300}]},
+  {n:"Poivron rouge",cat:"Légumes",c:31,p:1,g:6,l:0.3,portions:[{label:"1/2 poivron (75g)",g:75},{label:"1 poivron (150g)",g:150}]},
+  {n:"Poivron jaune",cat:"Légumes",c:27,p:1,g:6.3,l:0.2,portions:[{label:"1/2 poivron (75g)",g:75},{label:"1 poivron (150g)",g:150}]},
+  {n:"Carotte",cat:"Légumes",c:41,p:0.9,g:10,l:0.2,portions:[{label:"1 petite (60g)",g:60},{label:"1 grande (100g)",g:100}]},
+  {n:"Champignons crus",cat:"Légumes",c:22,p:3.1,g:3.3,l:0.3,portions:[{label:"Poignée (80g)",g:80},{label:"Portion (150g)",g:150}]},
+  {n:"Chou-fleur cuit",cat:"Légumes",c:25,p:1.9,g:5,l:0.3,portions:[{label:"Petite portion (100g)",g:100},{label:"Grande portion (200g)",g:200}]},
+  {n:"Haricots verts cuits",cat:"Légumes",c:35,p:1.8,g:7.9,l:0.1,portions:[{label:"Petite portion (100g)",g:100},{label:"Grande portion (180g)",g:180}]},
+  {n:"Asperges cuites",cat:"Légumes",c:20,p:2.2,g:3.7,l:0.1,portions:[{label:"5 asperges (100g)",g:100},{label:"10 asperges (200g)",g:200}]},
+  {n:"Céleri",cat:"Légumes",c:16,p:0.7,g:3,l:0.2,portions:[{label:"1 branche (40g)",g:40},{label:"3 branches (120g)",g:120}]},
+  {n:"Oignon",cat:"Légumes",c:40,p:1.1,g:9,l:0.1,portions:[{label:"1/2 oignon (50g)",g:50},{label:"1 oignon (100g)",g:100}]},
+  {n:"Ail",cat:"Légumes",c:149,p:6.4,g:33,l:0.5,portions:[{label:"1 gousse (5g)",g:5},{label:"2 gousses (10g)",g:10}]},
+  {n:"Avocat",cat:"Légumes",c:160,p:2,g:9,l:15,portions:[{label:"1/2 avocat (75g)",g:75},{label:"1 avocat (150g)",g:150}]},
+  {n:"Laitue romaine",cat:"Légumes",c:17,p:1.2,g:3.3,l:0.3,portions:[{label:"Salade (80g)",g:80},{label:"Grande salade (150g)",g:150}]},
+  {n:"Roquette",cat:"Légumes",c:25,p:2.6,g:3.7,l:0.7,portions:[{label:"Poignée (30g)",g:30},{label:"Salade (60g)",g:60}]},
+  {n:"Chou kale",cat:"Légumes",c:49,p:4.3,g:9,l:0.9,portions:[{label:"Poignée (30g)",g:30},{label:"Portion (80g)",g:80}]},
+  {n:"Maïs en épi",cat:"Légumes",c:86,p:3.3,g:19,l:1.4,portions:[{label:"1/2 épi (80g)",g:80},{label:"1 épi (160g)",g:160}]},
+
+  // ── CÉRÉALES & FÉCULENTS ──
+  {n:"Flocons d'avoine",cat:"Céréales",c:389,p:16.9,g:66,l:6.9,portions:[{label:"Petit bol sec (40g)",g:40},{label:"Bol normal sec (60g)",g:60},{label:"Grand bol (80g)",g:80}]},
+  {n:"Riz basmati cuit",cat:"Céréales",c:130,p:2.7,g:28,l:0.3,portions:[{label:"Petite portion (100g)",g:100},{label:"Portion normale (150g)",g:150},{label:"Grande (200g)",g:200}]},
+  {n:"Riz brun cuit",cat:"Céréales",c:112,p:2.3,g:23,l:0.9,portions:[{label:"Petite portion (100g)",g:100},{label:"Portion normale (150g)",g:150}]},
+  {n:"Quinoa cuit",cat:"Céréales",c:120,p:4.4,g:21,l:1.9,portions:[{label:"Petite portion (100g)",g:100},{label:"Portion normale (150g)",g:150}]},
+  {n:"Pâtes de blé entier cuites",cat:"Céréales",c:124,p:5.3,g:26,l:1,portions:[{label:"Petite portion (120g)",g:120},{label:"Portion normale (180g)",g:180}]},
+  {n:"Pain Bon Matin blé entier",cat:"Céréales",c:230,p:8,g:43,l:2.5,portions:[{label:"1 tranche (30g)",g:30},{label:"2 tranches (60g)",g:60},{label:"3 tranches (90g)",g:90}]},
+  {n:"Pain pita de blé entier",cat:"Céréales",c:265,p:9,g:54,l:1.2,portions:[{label:"1 petit pita (60g)",g:60},{label:"1 grand pita (80g)",g:80}]},
+  {n:"Patate douce cuite",cat:"Céréales",c:86,p:1.6,g:20,l:0.1,portions:[{label:"Petite (100g)",g:100},{label:"Moyenne (150g)",g:150},{label:"Grande (200g)",g:200}]},
+  {n:"Pomme de terre cuite (four)",cat:"Céréales",c:93,p:2.5,g:21,l:0.1,portions:[{label:"Petite (120g)",g:120},{label:"Moyenne (180g)",g:180}]},
+  {n:"Galette de riz",cat:"Céréales",c:387,p:7.5,g:81,l:2.8,portions:[{label:"1 galette (9g)",g:9},{label:"2 galettes (18g)",g:18}]},
+  {n:"Pain aux bananes maison (tranche)",cat:"Céréales",c:230,p:4,g:38,l:7,portions:[{label:"1 tranche (60g)",g:60}]},
+
+  // ── LÉGUMINEUSES ──
+  {n:"Lentilles cuites",cat:"Légumineuses",c:116,p:9,g:20,l:0.4,portions:[{label:"Petite portion (100g)",g:100},{label:"Portion normale (150g)",g:150},{label:"Grande (200g)",g:200}]},
+  {n:"Pois chiches cuits",cat:"Légumineuses",c:164,p:8.9,g:27,l:2.6,portions:[{label:"100g",g:100},{label:"150g",g:150},{label:"200g",g:200}]},
+  {n:"Edamame",cat:"Légumineuses",c:121,p:11,g:9,l:5,portions:[{label:"Petite portion (80g)",g:80},{label:"Portion normale (150g)",g:150}]},
+  {n:"Haricots noirs cuits",cat:"Légumineuses",c:132,p:8.9,g:24,l:0.5,portions:[{label:"100g",g:100},{label:"150g",g:150}]},
+  {n:"Haricots blancs cuits",cat:"Légumineuses",c:139,p:9.7,g:25,l:0.5,portions:[{label:"100g",g:100},{label:"150g",g:150}]},
+  {n:"Tofu ferme",cat:"Légumineuses",c:76,p:8,g:1.9,l:4.5,portions:[{label:"100g",g:100},{label:"150g",g:150}]},
+  {n:"Tempeh",cat:"Légumineuses",c:192,p:19,g:7.6,l:11,portions:[{label:"100g",g:100},{label:"150g",g:150}]},
+  {n:"Houmous maison",cat:"Légumineuses",c:177,p:7.9,g:14,l:10,portions:[{label:"2 c. à soupe (30g)",g:30},{label:"4 c. à soupe (60g)",g:60}]},
+
+  // ── MATIÈRES GRASSES ──
+  {n:"Huile d'olive",cat:"Matières grasses",c:884,p:0,g:0,l:100,portions:[{label:"1 c. à thé (5g)",g:5},{label:"1 c. à soupe (14g)",g:14}]},
+  {n:"Huile de coco",cat:"Matières grasses",c:892,p:0,g:0,l:100,portions:[{label:"1 c. à thé (5g)",g:5},{label:"1 c. à soupe (14g)",g:14}]},
+  {n:"Beurre",cat:"Matières grasses",c:717,p:0.9,g:0.1,l:81,portions:[{label:"1 c. à thé (5g)",g:5},{label:"1 c. à soupe (14g)",g:14}]},
+  {n:"Beurre de peanut Kraft naturel",cat:"Matières grasses",c:598,p:25,g:17,l:51,portions:[{label:"1 c. à thé (5g)",g:5},{label:"1 c. à soupe (16g)",g:16},{label:"2 c. à soupe (32g)",g:32}]},
+  {n:"Amandes",cat:"Matières grasses",c:579,p:21,g:22,l:50,portions:[{label:"10 amandes (12g)",g:12},{label:"Petite poignée (20g)",g:20},{label:"Grosse poignée (30g)",g:30}]},
+  {n:"Noix de Grenoble",cat:"Matières grasses",c:654,p:15,g:14,l:65,portions:[{label:"3 noix (10g)",g:10},{label:"Poignée (20g)",g:20}]},
+  {n:"Noix de cajou",cat:"Matières grasses",c:553,p:18,g:30,l:44,portions:[{label:"10 cajous (15g)",g:15},{label:"Poignée (25g)",g:25}]},
+  {n:"Graines de chia",cat:"Matières grasses",c:486,p:17,g:42,l:31,portions:[{label:"1 c. à thé (5g)",g:5},{label:"1 c. à soupe (12g)",g:12}]},
+  {n:"Graines de lin",cat:"Matières grasses",c:534,p:18,g:29,l:42,portions:[{label:"1 c. à soupe (10g)",g:10}]},
+  {n:"Graines de tournesol",cat:"Matières grasses",c:584,p:21,g:20,l:51,portions:[{label:"1 c. à soupe (10g)",g:10},{label:"Poignée (25g)",g:25}]},
+
+  // ── COLLATIONS ──
+  {n:"Carré de chocolat noir 70%",cat:"Collations",c:600,p:7.8,g:46,l:43,portions:[{label:"1 carré (8g)",g:8},{label:"2 carrés (16g)",g:16}]},
+  {n:"Barre protéinée (générique)",cat:"Collations",c:350,p:20,g:38,l:10,portions:[{label:"1 barre (60g)",g:60}]},
+  {n:"Compote sans sucre ajouté",cat:"Collations",c:50,p:0.2,g:12,l:0.1,portions:[{label:"1 pot (100g)",g:100}]},
+  {n:"Craquelins de riz (Quaker)",cat:"Collations",c:387,p:7,g:81,l:3,portions:[{label:"5 craquelins (15g)",g:15},{label:"10 craquelins (30g)",g:30}]},
+  {n:"Chips de légumes (cuits au four)",cat:"Collations",c:320,p:4,g:58,l:9,portions:[{label:"Petite portion (25g)",g:25}]},
+  {n:"Edamame (collation)",cat:"Collations",c:121,p:11,g:9,l:5,portions:[{label:"Petit bol (80g)",g:80},{label:"Bol normal (120g)",g:120}]},
+  {n:"Tzatziki (yaourtconcombre)",cat:"Collations",c:73,p:5,g:3,l:4.5,portions:[{label:"2 c. à soupe (40g)",g:40},{label:"4 c. à soupe (80g)",g:80}]}
+];
+
+const SPORT_LABELS={"3.5":"Tapis marche — lent","4.5":"Tapis marche — modéré","6.0":"Tapis marche — rapide","5.0":"Elliptique léger","7.0":"Elliptique modéré","9.0":"Elliptique intense","4.0":"Musculation / poids","10.5":"Circuit HIIT","3.0":"Yoga / étirements","8.0":"Vélo intense"};
+
+const QUOTES=[
+  "Chaque bonne décision alimentaire est une victoire. Tu construis quelque chose de solide.",
+  "La discipline d'aujourd'hui, c'est la silhouette de demain.",
+  "Tu n'as pas à être parfaite — juste constante. C'est ça qui change tout.",
+  "Le tapis, les poids, le skyr… Tu as tous les outils. La clé, c'est de les utiliser.",
+  "Dans 22 jours tu regarderas en arrière et tu seras fière d'avoir commencé.",
+  "Un repas hors plan ne brise pas tout. Ce qui compte, c'est la tendance générale.",
+  "Ton corps est en train de changer, même si la balance ne le montre pas encore.",
+  "L'eau, les protéines, le sommeil. Trois piliers simples. Trois résultats garantis.",
+  "Chaque verre d'eau bu, chaque protéine ajoutée, chaque minute sur le tapis — ça compte.",
+  "Tu travailles pour toi. Pas pour un résultat parfait — pour te sentir mieux dans ta peau."
+];
+
+const START=new Date('2026-06-17');
+const END_P1=new Date('2026-07-08');
+const T1={cal:1350,prot:120,gluc:100,lip:45};
+const T2={cal:1600,prot:110,gluc:160,lip:55};
+const CIRC=2*Math.PI*30;
+
+let logs=JSON.parse(localStorage.getItem('nutr_logs')||'{}');
+let sportLogs=JSON.parse(localStorage.getItem('nutr_sport')||'{}');
+let favs=JSON.parse(localStorage.getItem('nutr_favs')||'[]');
+let selFood=null;
+let activeCat='Tous';
+let pendingFavItems=[];
+
+function save(){
+  localStorage.setItem('nutr_logs',JSON.stringify(logs));
+  localStorage.setItem('nutr_sport',JSON.stringify(sportLogs));
+  localStorage.setItem('nutr_favs',JSON.stringify(favs));
+}
+
+const dateEl=document.getElementById('date-pick');
+dateEl.value=new Date().toISOString().split('T')[0];
+dateEl.addEventListener('change',updateAll);
+
+function getDate(){return dateEl.value;}
+function getTarget(){return new Date(getDate())<=END_P1?T1:T2;}
+function getDayN(){return Math.max(1,Math.floor((new Date(getDate())-START)/86400000)+1);}
+
+function updatePhase(){
+  const t=getTarget(),n=getDayN(),el=document.getElementById('phase-pill');
+  el.textContent=(t===T1?'Phase 1':'Phase 2')+' · J'+n;
+  el.className='phase-pill'+(t===T2?' p2':'');
+  document.getElementById('rt-cal').textContent='/ '+t.cal;
+  document.getElementById('rt-prot').textContent='/ '+t.prot+'g';
+  document.getElementById('rt-gluc').textContent='/ '+t.gluc+'g';
+  document.getElementById('rt-lip').textContent='/ '+t.lip+'g';
+}
+
+function setRing(cid,vid,val,target){
+  document.getElementById(cid).style.strokeDashoffset=(CIRC-Math.min(1,val/target)*CIRC).toFixed(1);
+  document.getElementById(vid).textContent=Math.round(val);
+}
+function updateRings(cal,prot,gluc,lip){
+  const t=getTarget();
+  setRing('rc-cal','rv-cal',cal,t.cal);
+  setRing('rc-prot','rv-prot',prot,t.prot);
+  setRing('rc-gluc','rv-gluc',gluc,t.gluc);
+  setRing('rc-lip','rv-lip',lip,t.lip);
+}
+
+function norm(s){return(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+
+function buildCatFilter(){
+  const el=document.getElementById('cat-filter');
+  el.innerHTML=CATEGORIES.map(c=>`<button class="cat-btn${c===activeCat?' active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+}
+
+function setCat(cat){
+  activeCat=cat;
+  buildCatFilter();
+  const q=document.getElementById('food-search').value;
+  if(q.length>=2)doSearch(q);
+  else showCatResults();
+}
+
+function showCatResults(){
+  if(activeCat==='Tous')return;
+  const drop=document.getElementById('search-drop');
+  const res=FOODS.filter(f=>f.cat===activeCat||f.cat==='Mes aliments'&&activeCat==='Mes aliments').slice(0,20);
+  if(!res.length){drop.style.display='none';return;}
+  renderDrop(res);
+}
+
+function doSearch(q){
+  const drop=document.getElementById('search-drop');
+  if(!q||q.length<2){
+    if(activeCat!=='Tous'){showCatResults();return;}
+    drop.style.display='none';return;
+  }
+  const lq=norm(q);
+  let res=FOODS.filter(f=>norm(f.n).includes(lq));
+  if(activeCat!=='Tous')res=res.filter(f=>f.cat===activeCat);
+  res=res.slice(0,10);
+  if(!res.length){drop.style.display='none';return;}
+  renderDrop(res);
+}
+
+function renderDrop(res){
+  const drop=document.getElementById('search-drop');
+  drop.innerHTML=res.map(f=>`<div class="drop-item" onclick="pickFood(${FOODS.indexOf(f)})">
+    <div class="drop-name">${f.n}</div>
+    <div class="drop-meta">${f.c} kcal · ${f.p}g P · ${f.g}g G · ${f.l}g L / 100g</div>
+  </div>`).join('');
+  drop.style.display='block';
+}
+
+function pickFood(idx){
+  selFood=FOODS[idx];
+  document.getElementById('food-search').value=selFood.n;
+  document.getElementById('search-drop').style.display='none';
+  buildPortionSelector();
+}
+
+function buildPortionSelector(){
+  if(!selFood)return;
+  const sel=document.getElementById('portion-sel');
+  sel.innerHTML=selFood.portions.map((p,i)=>`<option value="${i}">${p.label}</option>`).join('');
+  sel.innerHTML+=`<option value="custom">Quantité libre (g)</option>`;
+  sel.value='0';
+  onPortionChange();
+}
+
+function onPortionChange(){
+  if(!selFood)return;
+  const sel=document.getElementById('portion-sel');
+  const hint=document.getElementById('portion-hint');
+  const qhint=document.getElementById('qty-hint');
+  const qEl=document.getElementById('food-qty-n');
+  if(sel.value==='custom'){
+    hint.textContent='Entre le nombre de grammes';
+    qhint.textContent='grammes';
+    qEl.step='1';qEl.value='100';
+  } else {
+    const p=selFood.portions[parseInt(sel.value)];
+    hint.textContent='= '+p.g+'g';
+    qhint.textContent='nombre de portions';
+    qEl.step='0.5';qEl.value='1';
+  }
+}
+
+function addFood(){
+  if(!selFood){
+    const q=norm(document.getElementById('food-search').value.trim());
+    if(q)selFood=FOODS.find(f=>norm(f.n).includes(q));
+    if(!selFood){alert('Sélectionne un aliment dans la liste.');return;}
+    buildPortionSelector();
+  }
+  const sel=document.getElementById('portion-sel');
+  const qty=parseFloat(document.getElementById('food-qty-n').value)||1;
+  let grams,portionLabel;
+  if(sel.value==='custom'){grams=qty;portionLabel=qty+'g';}
+  else{const p=selFood.portions[parseInt(sel.value)];grams=p.g*qty;portionLabel=qty===1?p.label:qty+' × '+p.label;}
+  const r=grams/100;
+  const date=getDate();
+  if(!logs[date])logs[date]=[];
+  logs[date].push({name:selFood.n,portion:portionLabel,grams:Math.round(grams),
+    cal:Math.round(selFood.c*r),prot:Math.round(selFood.p*r*10)/10,
+    gluc:Math.round(selFood.g*r*10)/10,lip:Math.round(selFood.l*r*10)/10});
+  document.getElementById('food-search').value='';
+  document.getElementById('portion-sel').innerHTML='<option>— Portion —</option>';
+  document.getElementById('portion-hint').textContent='';
+  document.getElementById('qty-hint').textContent='';
+  document.getElementById('food-qty-n').value='1';
+  selFood=null;
+  save();renderFoods();
+}
+
+function removeFood(date,idx){logs[date].splice(idx,1);save();renderFoods();}
+
+function renderFoods(){
+  const date=getDate(),items=logs[date]||[];
+  const el=document.getElementById('food-list');
+  if(!items.length){el.innerHTML='<div class="empty">🥗<br>Aucun aliment enregistré</div>';updateRings(0,0,0,0);document.getElementById('sugg-zone').innerHTML='';return;}
+  let tc=0,tp=0,tg=0,tl=0;
+  el.innerHTML=items.map((it,i)=>{tc+=it.cal;tp+=it.prot;tg+=it.gluc;tl+=it.lip;
+    return `<div class="food-item"><div class="food-dot"></div><div class="food-info">
+      <div class="food-name-t">${it.name}</div>
+      <div class="food-macro-t">${it.portion} · ${it.prot}g P · ${it.gluc}g G · ${it.lip}g L</div>
+    </div><div class="food-kcal">${it.cal} kcal</div>
+    <button class="del-btn" onclick="removeFood('${date}',${i})" aria-label="Supprimer">×</button></div>`;
+  }).join('');
+  updateRings(Math.round(tc),Math.round(tp*10)/10,Math.round(tg*10)/10,Math.round(tl*10)/10);
+  showSugg(Math.round(tc),Math.round(tp*10)/10,getTarget());
+}
+
+function showSugg(cal,prot,t){
+  const zone=document.getElementById('sugg-zone');
+  const msgs=[];let cls='ok';
+  if(cal>t.cal*1.05){cls='danger';msgs.push('Dépassement de '+Math.round(cal-t.cal)+' kcal — ajoute une séance de sport.');}
+  else if(t.cal-cal>200)msgs.push('Encore ~'+Math.round(t.cal-cal)+' kcal disponibles aujourd\'hui.');
+  if(t.prot-prot>20){if(cls==='ok')cls='warn';msgs.push('Il te manque '+Math.round(t.prot-prot)+'g de protéines — skyr, blanc d\'œuf ou poulet.');}
+  if(prot>=t.prot*0.95)msgs.push('Objectif protéines atteint — parfait !');
+  if(!msgs.length){zone.innerHTML='';return;}
+  zone.innerHTML=`<div class="sugg sugg-${cls}"><div class="sugg-title">${cls==='danger'?'Attention':cls==='warn'?'À surveiller':'Suggestions'}</div>${msgs.map(m=>`<div class="sugg-item">${m}</div>`).join('')}</div>`;
+}
+
+function renderFavChips(){
+  const wrap=document.getElementById('fav-chips');
+  if(!favs.length){wrap.innerHTML='<div style="font-size:13px;color:#c7c7cc;padding:8px 4px;">Sauvegarde tes repas fréquents avec ⭐</div>';return;}
+  wrap.innerHTML=favs.map((f,i)=>`<span class="fav-chip" onclick="addFavToLog(${i})">${f.name}<span class="fav-chip-del" onclick="deleteFav(event,${i})">×</span></span>`).join('');
+}
+
+function openSaveFav(){
+  const date=getDate(),items=logs[date]||[];
+  if(!items.length){alert('Ajoute d\'abord des aliments au journal.');return;}
+  pendingFavItems=[...items];
+  document.getElementById('fav-preview').textContent=items.map(it=>it.name+' ('+it.portion+')').join(', ');
+  document.getElementById('fav-name').value='';
+  document.getElementById('fav-modal').classList.add('open');
+}
+function closeFavModal(){document.getElementById('fav-modal').classList.remove('open');}
+function saveFav(){
+  const name=document.getElementById('fav-name').value.trim();
+  if(!name){alert('Donne un nom à ce favori.');return;}
+  favs.push({name,items:pendingFavItems});save();renderFavChips();closeFavModal();
+}
+function addFavToLog(idx){
+  const date=getDate();if(!logs[date])logs[date]=[];
+  favs[idx].items.forEach(it=>logs[date].push({...it}));save();renderFoods();
+}
+function deleteFav(e,idx){e.stopPropagation();if(confirm('Supprimer ce favori ?')){favs.splice(idx,1);save();renderFavChips();}}
+
+function addSport(){
+  const met=parseFloat(document.getElementById('sport-sel').value);
+  const dur=parseInt(document.getElementById('sport-dur').value)||30;
+  const burned=Math.round(met*76*(dur/60));
+  const date=getDate();if(!sportLogs[date])sportLogs[date]=[];
+  sportLogs[date].push({label:SPORT_LABELS[String(met)],dur,burned});save();renderSport();
+}
+function removeSport(date,idx){sportLogs[date].splice(idx,1);save();renderSport();}
+function renderSport(){
+  const date=getDate(),items=sportLogs[date]||[];
+  const el=document.getElementById('sport-list');
+  if(!items.length){el.innerHTML='<div class="empty">🏃<br>Aucune séance aujourd\'hui</div>';document.getElementById('sport-total').textContent='0 kcal';return;}
+  let tot=0;
+  el.innerHTML=items.map((s,i)=>{tot+=s.burned;return `<div class="food-item">
+    <div class="food-dot" style="background:#3266ad;"></div>
+    <div class="food-info"><div class="food-name-t">${s.label}</div><div class="food-macro-t">${s.dur} min</div></div>
+    <div class="food-kcal" style="background:#dbeafe;color:#1e3a8a;">${s.burned} kcal</div>
+    <button class="del-btn" onclick="removeSport('${date}',${i})" aria-label="Supprimer">×</button></div>`;}).join('');
+  document.getElementById('sport-total').textContent=tot+' kcal';
+}
+
+function updateMoti(){
+  const n=getDayN();
+  document.getElementById('moti-j').textContent='J'+n;
+  document.getElementById('moti-date').textContent=new Date().toLocaleDateString('fr-CA',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('moti-quote').textContent=QUOTES[(n-1)%QUOTES.length];
+}
+
+function switchTab(name){
+  ['journal','sport','moti','profil'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.remove('active');
+    document.getElementById('nav-'+t).classList.remove('active');
+  });
+  document.getElementById('tab-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function updateAll(){updatePhase();renderFoods();renderSport();renderFavChips();buildCatFilter();updateMoti();}
+updateAll();
+</script>
+</body>
+</html>
